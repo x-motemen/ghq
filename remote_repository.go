@@ -50,7 +50,7 @@ func (repo *GitHubRepository) VCS() (*VCSBackend, *url.URL, error) {
 		return nil, nil, fmt.Errorf("invalid repository path in URL %q: missing GitHub repository name", repo.url.String())
 	}
 	path := "/" + strings.Join(pathComponents[0:2], "/")
-	if strings.HasSuffix(u.String(), ".git") {
+	if strings.HasSuffix(u.Path, ".git") {
 		path += ".git"
 	}
 	u.Path = path
@@ -201,7 +201,7 @@ func (repo *OtherRepository) VCS() (*VCSBackend, *url.URL, error) {
 	}
 
 	mayBeSvn := strings.HasPrefix(repo.url.Host, "svn.")
-	if mayBeSvn && cmdutil.RunSilently("svn", "info", repo.url.String()) == nil {
+	if mayBeSvn && cmdutil.RunSilently("svn", "info", SubversionBackend.urlFor(repo.url).String()) == nil {
 		return SubversionBackend, repo.URL(), nil
 	}
 
@@ -215,7 +215,7 @@ func (repo *OtherRepository) VCS() (*VCSBackend, *url.URL, error) {
 		return FossilBackend, repo.URL(), nil
 	}
 
-	if cmdutil.RunSilently("git", "ls-remote", repo.url.String()) == nil {
+	if cmdutil.RunSilently("git", "ls-remote", GitBackend.urlFor(repo.url).String()) == nil {
 		return GitBackend, repo.URL(), nil
 	}
 
@@ -229,7 +229,7 @@ func (repo *OtherRepository) VCS() (*VCSBackend, *url.URL, error) {
 		return MercurialBackend, repo.URL(), nil
 	}
 
-	if !mayBeSvn && cmdutil.RunSilently("svn", "info", repo.url.String()) == nil {
+	if !mayBeSvn && cmdutil.RunSilently("svn", "info", SubversionBackend.urlFor(repo.url).String()) == nil {
 		return SubversionBackend, repo.URL(), nil
 	}
 

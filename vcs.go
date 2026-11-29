@@ -41,6 +41,18 @@ type VCSBackend struct {
 	// Returns the remote URL of the repository at the given directory.
 	// If nil, the VCS backend does not support retrieving remote URLs.
 	RemoteURL func(dir string) (string, error)
+	// Reports whether the VCS reads the URL fragment, as Mercurial reads "#revision".
+	AcceptsURLFragment bool
+}
+
+// urlFor returns u without its fragment unless the backend reads it.
+func (backend *VCSBackend) urlFor(u *url.URL) *url.URL {
+	if backend.AcceptsURLFragment || u.Fragment == "" {
+		return u
+	}
+	stripped := *u
+	stripped.Fragment, stripped.RawFragment = "", ""
+	return &stripped
 }
 
 type vcsGetOption struct {
@@ -360,7 +372,8 @@ var MercurialBackend = &VCSBackend{
 	Init: func(dir string) error {
 		return cmdutil.RunInDir(dir, "hg", "init")
 	},
-	Contents: []string{".hg"},
+	Contents:           []string{".hg"},
+	AcceptsURLFragment: true,
 	RemoteURL: func(dir string) (string, error) {
 		cmd := exec.Command("hg", "paths", "default")
 		cmd.Dir = dir
