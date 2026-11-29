@@ -127,7 +127,7 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 		if getRepoLock(localRepoRoot) {
 			return info,
 				vcs.Clone(&vcsGetOption{
-					url:       repoURL,
+					url:       vcs.urlFor(repoURL),
 					dir:       localRepoRoot,
 					shallow:   g.shallow,
 					silent:    g.silent,
@@ -150,7 +150,7 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 		}
 		if getRepoLock(localRepoRoot) {
 			return info, vcs.Update(&vcsGetOption{
-				url:       repoURL,
+				url:       vcs.urlFor(repoURL),
 				dir:       localRepoRoot,
 				silent:    g.silent,
 				recursive: g.recursive,

@@ -82,6 +82,31 @@ func TestCommandGet(t *testing.T) {
 			}
 		},
 	}, {
+		name: "URL fragment",
+		scenario: func(t *testing.T, tmpRoot string, cloneArgs *_cloneArgs, updateArgs *_updateArgs) {
+			localDir := filepath.Join(tmpRoot, "github.com", "motemen", "ghq-test-repo")
+
+			app.Run(context.Background(), []string{"", "get", "https://github.com/motemen/ghq-test-repo#readme"})
+
+			expect := "https://github.com/motemen/ghq-test-repo"
+			if cloneArgs.remote.String() != expect {
+				t.Errorf("got: %s, expect: %s", cloneArgs.remote, expect)
+			}
+			if filepath.ToSlash(cloneArgs.local) != filepath.ToSlash(localDir) {
+				t.Errorf("got: %s, expect: %s", filepath.ToSlash(cloneArgs.local), filepath.ToSlash(localDir))
+			}
+		},
+	}, {
+		name: "URL fragment after .git",
+		scenario: func(t *testing.T, tmpRoot string, cloneArgs *_cloneArgs, updateArgs *_updateArgs) {
+			app.Run(context.Background(), []string{"", "get", "https://github.com/motemen/ghq-test-repo.git#master"})
+
+			expect := "https://github.com/motemen/ghq-test-repo.git"
+			if cloneArgs.remote.String() != expect {
+				t.Errorf("got: %s, expect: %s", cloneArgs.remote, expect)
+			}
+		},
+	}, {
 		name: "shallow",
 		scenario: func(t *testing.T, tmpRoot string, cloneArgs *_cloneArgs, updateArgs *_updateArgs) {
 			localDir := filepath.Join(tmpRoot, "github.com", "motemen", "ghq-test-repo")
@@ -366,6 +391,29 @@ func TestCommandGet(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			withFakeGitBackend(t, tc.scenario)
 		})
+	}
+}
+
+func TestCommandGetMercurialURLFragment(t *testing.T) {
+	tmpRoot := newTempDir(t)
+	defer func(orig []string) { _localRepositoryRoots = orig }(_localRepositoryRoots)
+	_localRepositoryRoots = []string{tmpRoot}
+
+	var gotURL string
+	fake := *MercurialBackend
+	fake.Clone = func(vg *vcsGetOption) error {
+		gotURL = vg.url.String()
+		return nil
+	}
+	defer func(orig *VCSBackend) { vcsRegistry["hg"] = orig }(vcsRegistry["hg"])
+	vcsRegistry["hg"] = &fake
+
+	if err := newApp().Run(context.Background(), []string{"", "get", "--vcs", "hg", "https://hg.example.com/proj#stable"}); err != nil {
+		t.Fatal(err)
+	}
+	expect := "https://hg.example.com/proj#stable"
+	if gotURL != expect {
+		t.Errorf("got: %s, expect: %s", gotURL, expect)
 	}
 }
 
