@@ -57,6 +57,7 @@ var commandGet = &cli.Command{
 
 var commandList = &cli.Command{
 	Name:  "list",
+	Aliases: []string{"ls"},
 	Usage: "List local repositories",
 	Description: `
     List locally cloned repositories. If a query argument is given, only
@@ -76,6 +77,7 @@ var commandList = &cli.Command{
 
 var commandRm = &cli.Command{
 	Name:   "rm",
+	Aliases: []string{"remove"},
 	Usage:  "Remove local repository",
 	Action: doRm,
 	Flags: []cli.Flag{
