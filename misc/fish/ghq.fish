@@ -29,6 +29,7 @@ complete -c ghq -n __fish_ghq_needs_subcommand -a 'h help' -d 'Shows a list of c
 # Arguments for subcommands
 complete -c ghq -n '__fish_seen_subcommand_from get clone' -s u -l update -d 'Update local repository if cloned already'
 complete -c ghq -n '__fish_seen_subcommand_from get clone' -s p -d 'Clone with SSH'
+complete -c ghq -n '__fish_seen_subcommand_from get clone' -l dry-run -d 'Print the destination path without cloning or updating'
 complete -c ghq -n '__fish_seen_subcommand_from get clone' -l shallow -d 'Do a shallow clone'
 complete -c ghq -n '__fish_seen_subcommand_from get clone' -s l -l look -d 'Look after get'
 complete -c ghq -n '__fish_seen_subcommand_from get clone' -l vcs -d 'Specify vcs backend for cloning'

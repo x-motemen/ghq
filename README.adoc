@@ -16,7 +16,7 @@ You can also list local repositories (+ghq list+).
 == SYNOPSIS
 
 [verse]
-ghq get [-u] [-p] [--shallow] [--vcs <vcs>] [--look] [--silent] [--branch] [--no-recursive] [--bare] [--clean-bare] [--partial blobless|treeless] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
+ghq get [--dry-run] [-u] [-p] [--shallow] [--vcs <vcs>] [--look] [--silent] [--branch] [--no-recursive] [--bare] [--clean-bare] [--partial blobless|treeless] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
 ghq list [-p] [-e] [<query>]
 ghq create [--vcs <vcs>] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
 ghq rm [--dry-run] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
@@ -31,6 +31,8 @@ get::
     If the repository is
     already cloned to local, nothing will happen unless '-u' ('--update')
     flag is supplied, in which case the local repository is updated ('git pull --ff-only' eg.).
+    With '--dry-run', print the destination path without cloning, updating
+    or starting a shell. Resolving the repository URL may still contact the remote. +
     When you use '-p' option, the repository is cloned via SSH protocol. +
     If there are multiple +ghq.root+ s, existing local clones are searched
     first. Then a new repository clone is created under the primary root if

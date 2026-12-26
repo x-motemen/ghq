@@ -714,3 +714,44 @@ func TestDoGet_parallelLook(t *testing.T) {
 		})
 	}
 }
+
+func TestCommandGetDryRun(t *testing.T) {
+	withFakeGitBackend(t, func(t *testing.T, root string, clone *_cloneArgs, update *_updateArgs) {
+		existing := filepath.Join(root, "github.com", "owner", "existing")
+		if err := os.MkdirAll(filepath.Join(existing, ".git"), 0755); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("SHELL", filepath.Join(root, "missing-shell"))
+		for _, tc := range []struct {
+			args []string
+			want string
+		}{
+			{[]string{"owner/repo@main"}, "owner/repo"},
+			{[]string{"--bare", "owner/repo"}, "owner/repo.git"},
+			{[]string{"--clean-bare", "owner/repo"}, "owner/repo/.git"},
+			{[]string{"github.com/owner/repo/subdir"}, "owner/repo"},
+			{[]string{"--update", "--look", "owner/existing"}, "owner/existing"},
+		} {
+			t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+				args := append([]string{"ghq", "get", "--dry-run"}, tc.args...)
+				out, stderr, err := capture(func() {
+					if err := newApp().Run(context.Background(), args); err != nil {
+						t.Error(err)
+					}
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if want := filepath.Join(root, "github.com", tc.want) + "\n"; out != want {
+					t.Errorf("stdout = %q, want %q", out, want)
+				}
+				if stderr != "" {
+					t.Errorf("unexpected stderr: %s", stderr)
+				}
+				if clone.local != "" || update.local != "" {
+					t.Errorf("unexpected clone to %q or update of %q", clone.local, update.local)
+				}
+			})
+		}
+	})
+}

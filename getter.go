@@ -25,9 +25,9 @@ type getInfo struct {
 }
 
 type getter struct {
-	update, shallow, silent, ssh, recursive bool
-	bareMode                                BareMode
-	vcs, branch, partial                    string
+	update, shallow, silent, ssh, recursive, dryRun bool
+	bareMode                                        BareMode
+	vcs, branch, partial                            string
 }
 
 func (g *getter) get(ctx context.Context, argURL string) (getInfo, error) {
@@ -78,10 +78,12 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 
 	switch {
 	case newPath:
-		if remoteURL.Scheme == "codecommit" {
-			logger.Log("clone", fmt.Sprintf("%s -> %s", remoteURL.Opaque, fpath))
-		} else {
-			logger.Log("clone", fmt.Sprintf("%s -> %s", remoteURL, fpath))
+		if !g.dryRun {
+			if remoteURL.Scheme == "codecommit" {
+				logger.Log("clone", fmt.Sprintf("%s -> %s", remoteURL.Opaque, fpath))
+			} else {
+				logger.Log("clone", fmt.Sprintf("%s -> %s", remoteURL, fpath))
+			}
 		}
 		var (
 			localRepoRoot = fpath
@@ -121,6 +123,11 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 			localRepoRoot = localRepoRoot + ".git"
 		}
 
+		if g.dryRun {
+			// Report the actual clone target after canonical URL and bare layout resolution.
+			local.FullPath = localRepoRoot
+			return info, nil
+		}
 		if remoteURL.Scheme == "codecommit" {
 			repoURL, _ = url.Parse(remoteURL.Opaque)
 		}
@@ -137,6 +144,8 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 					partial:   g.partial,
 				})
 		}
+		return info, nil
+	case g.dryRun:
 		return info, nil
 	case g.update:
 		logger.Log("update", fpath)
