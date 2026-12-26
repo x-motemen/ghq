@@ -31,6 +31,7 @@ var commandGet = &cli.Command{
 	Flags: []cli.Flag{
 		&cli.BoolFlag{Name: "update", Aliases: []string{"u"},
 			Usage: "Update local repository if cloned already"},
+		&cli.BoolFlag{Name: "dry-run", Usage: "Print the destination path without cloning or updating"},
 		&cli.BoolFlag{Name: "p", Usage: "Clone with SSH"},
 		&cli.BoolFlag{Name: "shallow", Usage: "Do a shallow clone"},
 		&cli.BoolFlag{Name: "look", Aliases: []string{"l"}, Usage: "Look after get"},

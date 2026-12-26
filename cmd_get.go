@@ -44,6 +44,7 @@ func doGet(ctx context.Context, cmd *cli.Command) error {
 	}
 	g := &getter{
 		update:    cmd.Bool("update"),
+		dryRun:    cmd.Bool("dry-run"),
 		shallow:   cmd.Bool("shallow"),
 		ssh:       cmd.Bool("p"),
 		vcs:       cmd.String("vcs"),
@@ -108,7 +109,7 @@ func doGet(ctx context.Context, cmd *cli.Command) error {
 				return fmt.Errorf("failed to get %q: %w", target, err)
 			}
 			if getInfo.localRepository != nil {
-				if !silent {
+				if !silent && !g.dryRun {
 					fmt.Fprintln(os.Stderr, "Got the repo to the following:")
 				}
 				fmt.Println(getInfo.localRepository.FullPath)
@@ -121,7 +122,7 @@ func doGet(ctx context.Context, cmd *cli.Command) error {
 	if err := eg.Wait(); err != nil {
 		return err
 	}
-	if andLook {
+	if andLook && !g.dryRun {
 		if argCnt > 1 && firstArg != "" {
 			return look(firstArg, g.bareMode)
 		}

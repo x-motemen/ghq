@@ -19,6 +19,7 @@ function _ghq () {
                     _arguments -C \
                         '(-u --update)'{-u,--update}'[Update local repository if cloned already]' \
                         '-p[Clone with SSH]' \
+                        '--dry-run[Print the destination path without cloning or updating]' \
                         '--shallow[Do a shallow clone]' \
                         '(-l --look)'{-l,--look}'[Look after get]' \
                         '--vcs[Specify vcs backend for cloning]: :(git github codecommit svn subversion git-svn hg mercurial darcs pijul fossil bzr bazaar)' \
