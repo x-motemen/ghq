@@ -16,7 +16,7 @@ You can also list local repositories (+ghq list+).
 == SYNOPSIS
 
 [verse]
-ghq get [-u] [-p] [--shallow] [--vcs <vcs>] [--look] [--silent] [--branch] [--no-recursive] [--bare] [--clean-bare] [--partial blobless|treeless] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
+ghq get [-u] [-p] [--shallow] [--vcs <vcs>] [--look] [--silent] [--branch] [--no-recursive] [--bare] [--clean-bare] [--partial blobless|treeless] [--origin <name>] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
 ghq list [-p] [-e] [<query>]
 ghq create [--vcs <vcs>] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
 ghq rm [--dry-run] <repository URL>|<host>/<user>/<project>|<user>/<project>|<project>
@@ -67,6 +67,9 @@ repo/
     With '--partial' option, a "partial clone" will be performed (for Git
     repositories only, in 'blobless' mode, 'git clone --filter=blob:none ...',
     in 'treeless' mode, 'git clone --filter=tree:0 ...' eg.).
+    With '--origin' ('-o') option, the remote created at clone time is
+    named as specified instead of 'origin' (for Git repositories only,
+    passed to 'git clone --origin').
 
 list::
     List locally cloned repositories. If a query argument is given, only

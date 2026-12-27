@@ -47,7 +47,7 @@ type vcsGetOption struct {
 	url                              *url.URL
 	dir                              string
 	recursive, shallow, silent, bare bool
-	branch, partial                  string
+	branch, partial, origin          string
 }
 
 // getGitRemoteURL retrieves the remote URL from a git repository.
@@ -110,6 +110,9 @@ var GitBackend = &VCSBackend{
 		}
 		if vg.branch != "" {
 			args = append(args, "--branch", vg.branch, "--single-branch")
+		}
+		if vg.origin != "" {
+			args = append(args, "--origin", vg.origin)
 		}
 		if vg.recursive {
 			args = append(args, "--recursive")

@@ -79,6 +79,16 @@ func TestVCSBackend(t *testing.T) {
 		},
 		expect: []string{"git", "clone", "--branch", "hello", "--single-branch", remoteDummyURL.String(), localDir},
 	}, {
+		name: "[git] clone with origin name",
+		f: func() error {
+			return GitBackend.Clone(&vcsGetOption{
+				url:    remoteDummyURL,
+				dir:    localDir,
+				origin: "upstream",
+			})
+		},
+		expect: []string{"git", "clone", "--origin", "upstream", remoteDummyURL.String(), localDir},
+	}, {
 		name: "[git] update",
 		f: func() error {
 			return GitBackend.Update(&vcsGetOption{
