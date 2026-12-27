@@ -27,7 +27,7 @@ type getInfo struct {
 type getter struct {
 	update, shallow, silent, ssh, recursive bool
 	bareMode                                BareMode
-	vcs, branch, partial                    string
+	vcs, branch, partial, origin            string
 }
 
 func (g *getter) get(ctx context.Context, argURL string) (getInfo, error) {
@@ -135,6 +135,7 @@ func (g *getter) getRemoteRepository(ctx context.Context, remote RemoteRepositor
 					recursive: g.recursive,
 					bare:      g.bareMode != BareNone,
 					partial:   g.partial,
+					origin:    g.origin,
 				})
 		}
 		return info, nil

@@ -52,6 +52,7 @@ func doGet(ctx context.Context, cmd *cli.Command) error {
 		recursive: !cmd.Bool("no-recursive"),
 		bareMode:  bareMode,
 		partial:   cmd.String("partial"),
+		origin:    cmd.String("origin"),
 	}
 	if parallel {
 		// force silent in parallel import

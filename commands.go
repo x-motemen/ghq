@@ -40,6 +40,8 @@ var commandGet = &cli.Command{
 		&cli.StringFlag{Name: "branch", Aliases: []string{"b"},
 			Usage: "Specify `branch` name. This flag implies --single-branch on Git"},
 		&cli.BoolFlag{Name: "parallel", Aliases: []string{"P"}, Usage: "Import parallelly"},
+		&cli.StringFlag{Name: "origin", Aliases: []string{"o"},
+			Usage: "Specify `name` of the remote to create instead of origin (Git only)"},
 		&cli.BoolFlag{Name: "bare", Usage: "Do a bare clone"},
 		&cli.BoolFlag{Name: "clean-bare", Usage: "Do a clean bare clone (bare gitdir as a .git subdirectory of the repo directory). Implies --bare."},
 		&cli.StringFlag{
